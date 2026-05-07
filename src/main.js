@@ -7,6 +7,12 @@ import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import locale from 'element-plus/es/locale/lang/zh-cn'
 
+// vxe-table & vxe-pc-ui
+import VxeUI from 'vxe-pc-ui'
+import 'vxe-pc-ui/lib/style.css'
+import VxeUITable from 'vxe-table'
+import 'vxe-table/lib/style.css'
+
 import '@/assets/styles/index.scss' // global css
 
 import App from './App'
@@ -80,5 +86,8 @@ app.use(ElementPlus, {
   // 支持 large、default、small
   size: Cookies.get('size') || 'default'
 })
+
+app.use(VxeUI)
+app.use(VxeUITable)
 
 app.mount('#app')

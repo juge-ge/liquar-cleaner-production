@@ -163,6 +163,60 @@ export const dynamicRoutes = [
         meta: { title: '修改生成配置', activeMenu: '/tool/gen' }
       }
     ]
+  },
+  // ===== 白酒行业审核 - 单企业工作台（隐藏路由，由企业列表点击进入）=====
+  {
+    path: '/liquor/enterprise',
+    component: Layout,
+    hidden: true,
+    permissions: ['liquor:enterprise:list'],
+    children: [
+      {
+        path: ':id(\\d+)',
+        component: () => import('@/views/liquor/enterprise/workspace.vue'),
+        redirect: to => `/liquor/enterprise/${to.params.id}/info`,
+        name: 'LiquorEnterpriseWorkspace',
+        meta: { title: '企业工作台', activeMenu: '/liquor/enterprises' },
+        children: [
+          {
+            path: 'info',
+            component: () => import('@/views/liquor/info/index.vue'),
+            name: 'LiquorPhaseInfo',
+            meta: { title: '企业信息', activeMenu: '/liquor/enterprises' }
+          },
+          {
+            path: 'organization',
+            component: () => import('@/views/liquor/organization/index.vue'),
+            name: 'LiquorPhaseOrganization',
+            meta: { title: '组织与宣贯', activeMenu: '/liquor/enterprises' }
+          },
+          {
+            path: 'survey',
+            component: () => import('@/views/liquor/survey/index.vue'),
+            name: 'LiquorPhaseSurvey',
+            meta: { title: '现状调研与对标', activeMenu: '/liquor/enterprises' }
+          },
+          {
+            path: 'analysis',
+            component: () => import('@/views/liquor/analysis/index.vue'),
+            name: 'LiquorPhaseAnalysis',
+            meta: { title: '问题分析与目标设置', activeMenu: '/liquor/enterprises' }
+          },
+          {
+            path: 'solution',
+            component: () => import('@/views/liquor/solution/index.vue'),
+            name: 'LiquorPhaseSolution',
+            meta: { title: '方案研制与保障实施', activeMenu: '/liquor/enterprises' }
+          },
+          {
+            path: 'summary',
+            component: () => import('@/views/liquor/summary/index.vue'),
+            name: 'LiquorPhaseSummary',
+            meta: { title: '成果总结', activeMenu: '/liquor/enterprises' }
+          }
+        ]
+      }
+    ]
   }
 ]
 

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.BusEnterpriseInfoMapper">
+    
+    <resultMap type="BusEnterpriseInfo" id="BusEnterpriseInfoResult">
+        <result property="enterpriseId"    column="enterprise_id"    />
+        <result property="enterpriseName"    column="enterprise_name"    />
+        <result property="creditCode"    column="credit_code"    />
+        <result property="city"    column="city"    />
+        <result property="county"    column="county"    />
+        <result property="enterpriseNature"    column="enterprise_nature"    />
+        <result property="legalPerson"    column="legal_person"    />
+        <result property="industry"    column="industry"    />
+        <result property="mainProducts"    column="main_products"    />
+        <result property="address"    column="address"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectBusEnterpriseInfoVo">
+        select enterprise_id, enterprise_name, credit_code, city, county, enterprise_nature, legal_person, industry, main_products, address, del_flag, create_by, create_time, update_by, update_time, remark from bus_enterprise_info
+    </sql>
+
+    <select id="selectBusEnterpriseInfoList" parameterType="BusEnterpriseInfo" resultMap="BusEnterpriseInfoResult">
+        <include refid="selectBusEnterpriseInfoVo"/>
+        <where>  
+            <if test="enterpriseName != null  and enterpriseName != ''"> and enterprise_name like concat('%', #{enterpriseName}, '%')</if>
+            <if test="creditCode != null  and creditCode != ''"> and credit_code = #{creditCode}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="county != null  and county != ''"> and county = #{county}</if>
+            <if test="enterpriseNature != null  and enterpriseNature != ''"> and enterprise_nature = #{enterpriseNature}</if>
+        </where>
+    </select>
+    
+    <select id="selectBusEnterpriseInfoByEnterpriseId" parameterType="Long" resultMap="BusEnterpriseInfoResult">
+        <include refid="selectBusEnterpriseInfoVo"/>
+        where enterprise_id = #{enterpriseId}
+    </select>
+
+    <insert id="insertBusEnterpriseInfo" parameterType="BusEnterpriseInfo" useGeneratedKeys="true" keyProperty="enterpriseId">
+        insert into bus_enterprise_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="enterpriseName != null and enterpriseName != ''">enterprise_name,</if>
+            <if test="creditCode != null and creditCode != ''">credit_code,</if>
+            <if test="city != null">city,</if>
+            <if test="county != null">county,</if>
+            <if test="enterpriseNature != null">enterprise_nature,</if>
+            <if test="legalPerson != null">legal_person,</if>
+            <if test="industry != null">industry,</if>
+            <if test="mainProducts != null">main_products,</if>
+            <if test="address != null">address,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="enterpriseName != null and enterpriseName != ''">#{enterpriseName},</if>
+            <if test="creditCode != null and creditCode != ''">#{creditCode},</if>
+            <if test="city != null">#{city},</if>
+            <if test="county != null">#{county},</if>
+            <if test="enterpriseNature != null">#{enterpriseNature},</if>
+            <if test="legalPerson != null">#{legalPerson},</if>
+            <if test="industry != null">#{industry},</if>
+            <if test="mainProducts != null">#{mainProducts},</if>
+            <if test="address != null">#{address},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBusEnterpriseInfo" parameterType="BusEnterpriseInfo">
+        update bus_enterprise_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="enterpriseName != null and enterpriseName != ''">enterprise_name = #{enterpriseName},</if>
+            <if test="creditCode != null and creditCode != ''">credit_code = #{creditCode},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="county != null">county = #{county},</if>
+            <if test="enterpriseNature != null">enterprise_nature = #{enterpriseNature},</if>
+            <if test="legalPerson != null">legal_person = #{legalPerson},</if>
+            <if test="industry != null">industry = #{industry},</if>
+            <if test="mainProducts != null">main_products = #{mainProducts},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where enterprise_id = #{enterpriseId}
+    </update>
+
+    <delete id="deleteBusEnterpriseInfoByEnterpriseId" parameterType="Long">
+        delete from bus_enterprise_info where enterprise_id = #{enterpriseId}
+    </delete>
+
+    <delete id="deleteBusEnterpriseInfoByEnterpriseIds" parameterType="String">
+        delete from bus_enterprise_info where enterprise_id in 
+        <foreach item="enterpriseId" collection="array" open="(" separator="," close=")">
+            #{enterpriseId}
+        </foreach>
+    </delete>
+</mapper>
