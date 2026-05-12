@@ -359,6 +359,11 @@ async function onSubmit(textOverride) {
       {
         messages: messagesForApi,
         model: currentModel.value || aiStore.defaultModel,
+        userId: userStore.id || userStore.name || undefined,
+        conversationId: session.cozeConversationId || '',
+        onConversationCreated: (cid) => {
+          aiStore.setSessionConversationId(session.id, cid)
+        },
         signal: abortController.signal
       },
       (chunk) => {

@@ -1,25 +1,32 @@
 /**
- * AI 大模型流式聊天客户端
+ * AI 大模型流式聊天客户端（前端统一入口）
  *
- * 服务端参考：vue-fastapi-admin 的 pcb/ai.py
- *   - POST {AI_API}/api/v1/ai/chat
- *   - body: { messages, model, temperature, top_p, max_tokens, stream, extra_body? }
- *   - 返回 Content-Type: text/event-stream; charset=utf-8
- *     - 服务端已经把 OpenAI "data: {json}\n\n" 拆成 **纯文本增量**，前端无需再解析 SSE 帧
- *     - 当上游不是 SSE 时（content_type 非 text/event-stream），会一次性 yield 全文
+ * 当前支持两种 provider，由 VITE_APP_AI_PROVIDER 决定：
+ *   1) 'coze' （默认）—— 直连 Coze 智能体，详见 ./coze.js
+ *   2) 'local'        —— 走自家 FastAPI(ai.py)：POST {AI_API}/api/v1/ai/chat
  *
- * 注意：
- * 1) 浏览器侧 axios 不能增量读 body，必须用原生 fetch + ReadableStream。
- * 2) 携带 RuoYi 的 Bearer token，便于后续切换到 Java 透传方案时无缝衔接。
- * 3) 防御式兼容：如果将来直接对接 OpenAI 兼容服务（不经 ai.py 中转），
- *    本函数也能识别 "data: {...}\n\n" 帧并抽取 delta.content / delta.reasoning_content。
+ * 对调用方（ChatHome.vue 等）暴露的签名保持不变：
+ *   chatStream({ messages, model?, temperature?, top_p?, max_tokens?, extraBody?, signal }, onChunk)
+ *
+ * 'local' 协议说明：
+ *   - 服务端已经把 OpenAI "data: {json}\n\n" 拆成纯文本增量，前端无需再解析 SSE 帧
+ *   - 当上游不是 SSE 时，会一次性 yield 全文
+ *   - 防御式兼容：若直接对接 OpenAI 兼容服务，能识别 "data: {...}\n\n" 帧并抽取 delta.content
  */
 
 import { getToken } from '@/utils/auth'
+import { cozeStream, isCozeEnabled } from './coze'
 
 /** AI 服务前缀（由 vite proxy 或 nginx 反代） */
 export function getAiBase() {
   return import.meta.env.VITE_APP_AI_API || '/ai-api'
+}
+
+/** 当前 provider：env 显式优先，未配置时若 Coze 凭证齐全则默认 'coze'，否则 'local' */
+export function getAiProvider() {
+  const explicit = (import.meta.env.VITE_APP_AI_PROVIDER || '').toString().trim().toLowerCase()
+  if (explicit === 'coze' || explicit === 'local') return explicit
+  return isCozeEnabled() ? 'coze' : 'local'
 }
 
 /**
@@ -44,12 +51,22 @@ export async function chatStream(
     top_p = 0.7,
     max_tokens = 1024,
     extraBody = null,
+    userId,
+    conversationId,
+    onConversationCreated,
     signal
   } = {},
   onChunk
 ) {
   if (!Array.isArray(messages) || messages.length === 0) {
     throw new Error('messages 不能为空')
+  }
+
+  if (getAiProvider() === 'coze') {
+    return cozeStream(
+      { messages, userId, conversationId, onConversationCreated, signal },
+      onChunk
+    )
   }
 
   const url = `${getAiBase()}/api/v1/ai/chat`
@@ -186,5 +203,6 @@ function extractSseChunk(frame) {
 
 export default {
   getAiBase,
+  getAiProvider,
   chatStream
 }

@@ -108,6 +108,7 @@ const useAiStore = defineStore('ai', {
         title,
         model: model || this.defaultModel,
         messages: [],
+        cozeConversationId: '',
         createdAt: nowIso(),
         updatedAt: nowIso()
       }
@@ -115,6 +116,20 @@ const useAiStore = defineStore('ai', {
       this.currentSessionId = session.id
       this.persist()
       return session
+    },
+
+    /**
+     * 绑定本地会话对应的 Coze conversation_id（首条消息后从 conversation.chat.created 拿到）
+     * 已绑定则忽略，保证一个本地会话始终对应同一个 Coze 上下文。
+     */
+    setSessionConversationId(id, cid) {
+      const s = this.sessions.find((x) => x.id === id)
+      if (!s || !cid) return
+      if (s.cozeConversationId) return
+      s.cozeConversationId = cid
+      s.updatedAt = nowIso()
+      this.sessions = [...this.sessions]
+      this.persist()
     },
 
     setCurrent(id) {
