@@ -14,7 +14,7 @@
             <el-icon :size="64" color="var(--el-color-success)"><Trophy /></el-icon>
           </template>
           <div class="placeholder-tip">
-            <p>当前企业：<b>{{ enterprise.name }}</b></p>
+            <p>当前企业：<b>{{ enterprise.enterpriseName }}</b></p>
             <p>预计实现内容：自评报告生成、审核报告归档、成果验收单</p>
           </div>
         </el-empty>
@@ -37,9 +37,9 @@ defineOptions({ name: 'LiquorPhaseSummary' })
 
 const props = defineProps({ enterprise: { type: Object, required: true } })
 const router = useRouter()
-function goPhase(key) { router.push(`/liquor/enterprise/${props.enterprise.id}/${key}`) }
+function goPhase(key) { router.push(`/liquor/enterprise/${props.enterprise.enterpriseId}/${key}`) }
 function onComplete() {
-  ElMessage.success(`「${props.enterprise.name}」清洁生产审核流程已完成（演示）`)
+  ElMessage.success(`「${props.enterprise.enterpriseName}」清洁生产审核流程已完成（演示）`)
 }
 </script>
 

@@ -31,6 +31,11 @@ import elementIcons from '@/components/SvgIcon/svgicon'
 
 import './permission' // permission control
 
+// 注册 vue-advanced-chat Web Component（即使主页用的是自研 OpenAI 风格面板，
+// 也提前注册，方便后续在其它页面直接使用 <vue-advanced-chat /> 标签）
+import { register as registerAdvancedChat } from 'vue-advanced-chat'
+registerAdvancedChat()
+
 import { useDict } from '@/utils/dict'
 import { getConfigKey } from "@/api/system/config"
 import { parseTime, resetForm, addDateRange, handleTree, selectDictLabel, selectDictLabels } from '@/utils/ruoyi'

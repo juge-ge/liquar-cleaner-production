@@ -1,166 +1,156 @@
 /**
- * 白酒行业审核 - 企业数据共享 Store（Mock）
- * 后续接入后端时，替换为请求接口即可。
+ * 白酒行业审核 - 企业数据 Store
+ *
+ * 数据源：真实后端接口（/liquor/enterprise/*）→ MySQL bus_enterprise_info 表
+ * 字段命名与后端 Java Entity (BusEnterpriseInfo) 对齐：
+ *   enterpriseId / enterpriseName / creditCode / city / county /
+ *   enterpriseNature / legalPerson / industry / mainProducts / address
+ *
+ * phaseStatus / isMain 是「前端独有的展示字段」，后端表中没有，
+ * 用浏览器 localStorage 单独保存。
  */
+import {
+  listEnterprise,
+  addEnterprise,
+  updateEnterprise,
+  delEnterprise,
+} from '@/api/liquor/enterprise'
 
-const STORAGE_KEY = 'liquor_enterprise_mock_v1'
+const PHASE_STATUS_KEY = 'liquor_phase_status_v1'
 
-const defaultEnterprises = [
-  {
-    id: 1,
-    name: '江苏洋河酒业股份有限公司',
-    creditCode: '91321324123456789X',
-    city: '宿迁市',
-    county: '泗阳县',
-    nature: 'shareholding',
-    legalPerson: '张玉柏',
-    mainProduct: '浓香型白酒（梦之蓝、海之蓝、天之蓝）',
-    industry: 'baijiu',
-    address: '江苏省宿迁市洋河新区洋河大道118号',
-    isMain: true,
-    phaseStatus: { info: 'done', organization: 'in-progress', survey: 'pending', analysis: 'pending', solution: 'pending', summary: 'pending' },
-  },
-  {
-    id: 2,
-    name: '泸州老窖股份有限公司',
-    creditCode: '91510500207834765K',
-    city: '泸州市',
-    county: '江阳区',
-    nature: 'state',
-    legalPerson: '刘淼',
-    mainProduct: '浓香型白酒（国窖1573、特曲）',
-    industry: 'baijiu',
-    address: '四川省泸州市龙马潭区国窖广场',
-    isMain: false,
-    phaseStatus: { info: 'done', organization: 'pending', survey: 'pending', analysis: 'pending', solution: 'pending', summary: 'pending' },
-  },
-  {
-    id: 3,
-    name: '贵州茅台酒股份有限公司',
-    creditCode: '915205002148236592',
-    city: '遵义市',
-    county: '仁怀市',
-    nature: 'state',
-    legalPerson: '丁雄军',
-    mainProduct: '酱香型白酒（飞天茅台、茅台王子酒）',
-    industry: 'baijiu',
-    address: '贵州省仁怀市茅台镇茅台酒厂',
-    isMain: true,
-    phaseStatus: { info: 'done', organization: 'done', survey: 'in-progress', analysis: 'pending', solution: 'pending', summary: 'pending' },
-  },
-  {
-    id: 4,
-    name: '山西杏花村汾酒厂股份有限公司',
-    creditCode: '911401000000000001',
-    city: '吕梁市',
-    county: '汾阳市',
-    nature: 'shareholding',
-    legalPerson: '袁清茂',
-    mainProduct: '清香型白酒（青花汾酒、玻汾）',
-    industry: 'baijiu',
-    address: '山西省汾阳市杏花村镇杏花村汾酒厂',
-    isMain: false,
-    phaseStatus: { info: 'done', organization: 'in-progress', survey: 'pending', analysis: 'pending', solution: 'pending', summary: 'pending' },
-  },
-  {
-    id: 5,
-    name: '安徽古井贡酒股份有限公司',
-    creditCode: '913416000000000002',
-    city: '亳州市',
-    county: '谯城区',
-    nature: 'private',
-    legalPerson: '梁金辉',
-    mainProduct: '浓香型白酒（古井贡酒年份原浆）',
-    industry: 'baijiu',
-    address: '安徽省亳州市古井镇古井大道',
-    isMain: false,
-    phaseStatus: { info: 'pending', organization: 'pending', survey: 'pending', analysis: 'pending', solution: 'pending', summary: 'pending' },
-  },
-]
+const DEFAULT_PHASE_STATUS = () => ({
+  info: 'pending',
+  organization: 'pending',
+  survey: 'pending',
+  analysis: 'pending',
+  solution: 'pending',
+  summary: 'pending',
+})
 
-function loadFromStorage() {
+function loadPhaseStatusMap() {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
+    const raw = localStorage.getItem(PHASE_STATUS_KEY)
+    return raw ? JSON.parse(raw) : {}
   } catch (e) {
-    console.warn('[liquorEnterprise] 读取本地数据失败，使用默认数据', e)
+    console.warn('[liquorEnterprise] 读取 phaseStatus 失败', e)
+    return {}
   }
-  return JSON.parse(JSON.stringify(defaultEnterprises))
 }
 
-function persistToStorage(list) {
+function savePhaseStatusMap(map) {
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(list))
+    localStorage.setItem(PHASE_STATUS_KEY, JSON.stringify(map))
   } catch (e) {
-    console.warn('[liquorEnterprise] 持久化失败', e)
+    console.warn('[liquorEnterprise] 保存 phaseStatus 失败', e)
+  }
+}
+
+/**
+ * 给从后端拉到的企业对象「装饰」前端独有字段
+ */
+function decorate(item, phaseStatusMap) {
+  const id = item.enterpriseId
+  return {
+    ...item,
+    isMain: false,
+    phaseStatus: phaseStatusMap[id] || DEFAULT_PHASE_STATUS(),
   }
 }
 
 const useLiquorEnterpriseStore = defineStore('liquorEnterprise', {
   state: () => ({
-    list: loadFromStorage(),
+    list: [],
+    total: 0,
     current: null,
+    loading: false,
   }),
   getters: {
-    total: (s) => s.list.length,
-    findById: (s) => (id) => s.list.find((i) => String(i.id) === String(id)) || null,
+    findById: (s) => (id) =>
+      s.list.find((i) => String(i.enterpriseId) === String(id)) || null,
   },
   actions: {
-    setCurrentById(id) {
-      const found = this.findById(id)
+    async fetchList(query = {}) {
+      this.loading = true
+      try {
+        const res = await listEnterprise(query)
+        const phaseMap = loadPhaseStatusMap()
+        const rows = (res.rows || []).map((item) => decorate(item, phaseMap))
+        this.list = rows
+        this.total = res.total ?? rows.length
+        return rows
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async setCurrentById(id) {
+      let found = this.findById(id)
+      if (!found) {
+        // 列表里没有，可能是直接进入工作台 URL（刷新场景）→ 先拉一次列表
+        await this.fetchList()
+        found = this.findById(id)
+      }
       this.current = found ? { ...found } : null
       return this.current
     },
+
     clearCurrent() {
       this.current = null
     },
-    create(payload) {
-      const newId = (this.list.at(-1)?.id || 0) + 1
-      const item = {
-        id: newId,
-        phaseStatus: { info: 'pending', organization: 'pending', survey: 'pending', analysis: 'pending', solution: 'pending', summary: 'pending' },
-        ...payload,
-      }
-      this.list.push(item)
-      persistToStorage(this.list)
-      return item
+
+    async create(payload) {
+      await addEnterprise(payload)
+      await this.fetchList()
     },
-    update(id, payload) {
-      const idx = this.list.findIndex((i) => i.id === id)
-      if (idx > -1) {
-        this.list[idx] = { ...this.list[idx], ...payload, id }
-        if (this.current?.id === id) this.current = { ...this.list[idx] }
-        persistToStorage(this.list)
+
+    async update(id, payload) {
+      // RuoYi 标准 PUT 接口要求 body 内带主键
+      await updateEnterprise({ ...payload, enterpriseId: id })
+      await this.fetchList()
+      // 同步刷新 current（如果正在编辑当前企业）
+      if (this.current?.enterpriseId === id) {
+        const fresh = this.findById(id)
+        if (fresh) this.current = { ...fresh }
       }
     },
-    remove(id) {
-      this.list = this.list.filter((i) => i.id !== id)
-      if (this.current?.id === id) this.current = null
-      persistToStorage(this.list)
+
+    async remove(id) {
+      await delEnterprise(id)
+      if (this.current?.enterpriseId === id) this.current = null
+      await this.fetchList()
     },
-    removeBatch(ids) {
-      this.list = this.list.filter((i) => !ids.includes(i.id))
-      if (this.current && ids.includes(this.current.id)) this.current = null
-      persistToStorage(this.list)
+
+    async removeBatch(ids) {
+      if (!ids?.length) return
+      await delEnterprise(ids.join(','))
+      if (this.current && ids.includes(this.current.enterpriseId)) {
+        this.current = null
+      }
+      await this.fetchList()
     },
+
+    /**
+     * 设置某企业某阶段的状态。仅写 localStorage（前端独有逻辑）。
+     */
     setPhaseStatus(id, phaseKey, status) {
-      const idx = this.list.findIndex((i) => i.id === id)
+      const map = loadPhaseStatusMap()
+      map[id] = { ...(map[id] || DEFAULT_PHASE_STATUS()), [phaseKey]: status }
+      savePhaseStatusMap(map)
+      // 同步刷新内存中对应企业
+      const idx = this.list.findIndex((i) => i.enterpriseId === id)
       if (idx > -1) {
-        this.list[idx].phaseStatus = { ...(this.list[idx].phaseStatus || {}), [phaseKey]: status }
-        if (this.current?.id === id) this.current = { ...this.list[idx] }
-        persistToStorage(this.list)
+        this.list[idx] = { ...this.list[idx], phaseStatus: { ...map[id] } }
       }
-    },
-    resetMock() {
-      sessionStorage.removeItem(STORAGE_KEY)
-      this.list = loadFromStorage()
-      this.current = null
+      if (this.current?.enterpriseId === id) {
+        this.current = { ...this.current, phaseStatus: { ...map[id] } }
+      }
     },
   },
 })
 
 export default useLiquorEnterpriseStore
 
+// ====== 字典选项（前端定义，后端字段直接存 value）======
 export const INDUSTRY_OPTIONS = [
   { value: 'baijiu', label: '白酒' },
   { value: 'wine', label: '葡萄酒' },

@@ -52,6 +52,14 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         },
+        // AI 大模型代理：转发到 vue-fastapi-admin 的 FastAPI 服务（pcb/ai.py 默认端口 9999）
+        // 详见 docs/AI对话模块技术方案.md
+        '/ai-api': {
+          target: 'http://localhost:9999',
+          changeOrigin: true,
+          ws: false,
+          rewrite: (p) => p.replace(/^\/ai-api/, '')
+        },
          // springdoc proxy
          '^/v3/api-docs/(.*)': {
           target: baseUrl,

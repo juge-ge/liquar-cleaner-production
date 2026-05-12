@@ -14,7 +14,7 @@
             <el-icon :size="64" color="var(--el-color-primary)"><Tools /></el-icon>
           </template>
           <div class="placeholder-tip">
-            <p>当前企业：<b>{{ enterprise.name }}</b></p>
+            <p>当前企业：<b>{{ enterprise.enterpriseName }}</b></p>
             <p>预计实现内容：方案库、实施计划、进度跟踪、保障措施</p>
           </div>
         </el-empty>
@@ -36,7 +36,7 @@ defineOptions({ name: 'LiquorPhaseSolution' })
 
 const props = defineProps({ enterprise: { type: Object, required: true } })
 const router = useRouter()
-function goPhase(key) { router.push(`/liquor/enterprise/${props.enterprise.id}/${key}`) }
+function goPhase(key) { router.push(`/liquor/enterprise/${props.enterprise.enterpriseId}/${key}`) }
 </script>
 
 <style scoped lang="scss">

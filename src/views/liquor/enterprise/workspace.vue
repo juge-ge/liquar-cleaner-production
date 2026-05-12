@@ -5,7 +5,7 @@
       <el-breadcrumb-item :to="{ path: '/index' }">首页</el-breadcrumb-item>
       <el-breadcrumb-item :to="{ path: '/liquor/enterprises' }">白酒行业审核</el-breadcrumb-item>
       <el-breadcrumb-item :to="{ path: '/liquor/enterprises' }">企业管理</el-breadcrumb-item>
-      <el-breadcrumb-item v-if="current">{{ current.name }}</el-breadcrumb-item>
+      <el-breadcrumb-item v-if="current">{{ current.enterpriseName }}</el-breadcrumb-item>
       <el-breadcrumb-item>{{ activePhase?.title || '工作台' }}</el-breadcrumb-item>
     </el-breadcrumb>
 
@@ -37,7 +37,7 @@
           <keep-alive>
             <component
               :is="Component"
-              :key="activePhaseKey + '-' + current.id"
+              :key="activePhaseKey + '-' + current.enterpriseId"
               :enterprise="current"
             />
           </keep-alive>
@@ -67,20 +67,21 @@ const activePhaseKey = computed(() => {
 })
 const activePhase = computed(() => PHASES.find((p) => p.key === activePhaseKey.value))
 
-function loadCurrent() {
+async function loadCurrent() {
   const id = Number(route.params.id)
   if (!Number.isFinite(id)) {
     store.clearCurrent()
     return
   }
-  if (!current.value || current.value.id !== id) {
-    store.setCurrentById(id)
+  if (!current.value || current.value.enterpriseId !== id) {
+    await store.setCurrentById(id)
   }
 }
 
-function refreshCurrent() {
+async function refreshCurrent() {
   const id = Number(route.params.id)
-  store.setCurrentById(id)
+  await store.fetchList()
+  await store.setCurrentById(id)
 }
 
 function goBackList() {
@@ -90,7 +91,7 @@ function goBackList() {
 
 function onPhaseChange(key) {
   if (!current.value) return
-  router.push(`/liquor/enterprise/${current.value.id}/${key}`)
+  router.push(`/liquor/enterprise/${current.value.enterpriseId}/${key}`)
 }
 
 onMounted(loadCurrent)

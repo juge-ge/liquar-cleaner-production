@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../vue-fastapi-admin-main/web/src/views/cloud-audit/pcb"
+		}
+	],
+	"settings": {}
+}

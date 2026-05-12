@@ -10,26 +10,34 @@
 
       <el-descriptions :column="2" border size="default" class="info-desc">
         <el-descriptions-item label="企业名称" :span="2">
-          <span class="highlight">{{ enterprise.name }}</span>
+          <span class="highlight">{{ enterprise.enterpriseName }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="统一社会信用代码">
           <span class="code">{{ enterprise.creditCode || '-' }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="法人代表">{{ enterprise.legalPerson || '-' }}</el-descriptions-item>
         <el-descriptions-item label="所属地市">{{ enterprise.city || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="所属县">{{ enterprise.county || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="所属区县">{{ enterprise.county || '-' }}</el-descriptions-item>
         <el-descriptions-item label="企业性质">
-          <el-tag :type="natureTagType(enterprise.nature)" effect="light" size="small">
-            {{ natureLabel(enterprise.nature) }}
+          <el-tag :type="natureTagType(enterprise.enterpriseNature)" effect="light" size="small">
+            {{ natureLabel(enterprise.enterpriseNature) }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="所属行业">
           <el-tag effect="plain" size="small">{{ industryLabel(enterprise.industry) }}</el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="主要产品" :span="2">{{ enterprise.mainProduct || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="主要产品" :span="2">{{ enterprise.mainProducts || '-' }}</el-descriptions-item>
         <el-descriptions-item label="通讯地址" :span="2">{{ enterprise.address || '-' }}</el-descriptions-item>
       </el-descriptions>
+    </el-card>
 
+    <!-- 「上一轮」清洁生产审核情况（指标对比 & 评级） -->
+    <PreviousAuditStatus :enterprise="enterprise" />
+
+    <!-- 「上一轮」无低费方案持续实施情况台账 -->
+    <PreviousSchemeLedger :enterprise="enterprise" />
+
+    <el-card class="phase-card phase-actions-card" shadow="never" body-style="padding: 14px 18px;">
       <div class="phase-actions">
         <el-button type="primary" :icon="Edit" @click="goEdit">在企业列表中编辑</el-button>
         <el-button type="success" :icon="Right" @click="goNext">下一阶段：组织与宣贯</el-button>
@@ -42,6 +50,8 @@
 import { useRouter } from 'vue-router'
 import { Document, Edit, Right } from '@element-plus/icons-vue'
 import { natureLabel, natureTagType, industryLabel } from '@/store/modules/liquorEnterprise'
+import PreviousAuditStatus from './components/PreviousAuditStatus.vue'
+import PreviousSchemeLedger from './components/PreviousSchemeLedger.vue'
 
 defineOptions({ name: 'LiquorPhaseInfo' })
 
@@ -56,7 +66,7 @@ function goEdit() {
 }
 
 function goNext() {
-  router.push(`/liquor/enterprise/${props.enterprise.id}/organization`)
+  router.push(`/liquor/enterprise/${props.enterprise.enterpriseId}/organization`)
 }
 </script>
 
@@ -98,9 +108,15 @@ function goNext() {
 }
 
 .phase-actions {
-  margin-top: 18px;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.phase-actions-card {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: #fff;
 }
 </style>

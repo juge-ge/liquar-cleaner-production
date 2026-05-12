@@ -6,10 +6,10 @@
       </div>
       <div class="meta">
         <div class="name-row">
-          <span class="name">{{ enterprise.name }}</span>
+          <span class="name">{{ enterprise.enterpriseName }}</span>
           <el-tag v-if="enterprise.isMain" type="warning" effect="light" size="small" round>主企业</el-tag>
-          <el-tag :type="natureTagType(enterprise.nature)" effect="light" size="small">
-            {{ natureLabel(enterprise.nature) }}
+          <el-tag :type="natureTagType(enterprise.enterpriseNature)" effect="light" size="small">
+            {{ natureLabel(enterprise.enterpriseNature) }}
           </el-tag>
           <el-tag effect="plain" size="small">{{ industryLabel(enterprise.industry) }}</el-tag>
         </div>
